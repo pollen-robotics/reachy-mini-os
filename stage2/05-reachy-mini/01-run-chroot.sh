@@ -41,6 +41,9 @@ fi
 echo "Setting up Bluetooth, Wireless and GPIO shutdown services..."
 mkdir -p /bluetooth
 bash "/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/install_service_bluetooth.sh"
+# Run the service from the venv so daemon updates reach it: pollen can't sudo cp
+# a new copy in. Safe, it runs as pollen. commands/ stays a root-owned copy.
+ln -sf /venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py /bluetooth/bluetooth_service.py
 
 bash "/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/wireless/install_service.sh"
 
