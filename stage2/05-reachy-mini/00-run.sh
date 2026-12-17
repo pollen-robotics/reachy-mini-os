@@ -88,9 +88,17 @@ Cmnd_Alias REACHY = \
 pollen ALL=(root) NOPASSWD: REACHY
 EOF
 chmod 0440 "${ROOTFS_DIR}/etc/sudoers.d/010-pollen-reachy"
+# raspberrypi-sys-mods' 010_global-tty shares one sudo password cache across
+# all of pollen's processes: a sudo typed over SSH gave the daemon and every
+# app full root for 15 min. Cache per tty again. Must sort after 010_global-tty
+# (the last Defaults wins), hence its own file.
+cat > "${ROOTFS_DIR}/etc/sudoers.d/020-pollen-timestamp" <<'EOF'
+Defaults timestamp_type=tty
+EOF
+chmod 0440 "${ROOTFS_DIR}/etc/sudoers.d/020-pollen-timestamp"
 # Fail the build if the sudoers file is malformed (a bad file locks out sudo).
 on_chroot <<- EOF
-	visudo -cf /etc/sudoers.d/010-pollen-reachy
+	visudo -c
 EOF
 
 echo "Creating VERSION.txt file..."
